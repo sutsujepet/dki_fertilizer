@@ -97,10 +97,10 @@ create table train_label_encoded ( -- trainingsdaten wie testdaten + Fertilizer_
 
 -- Lösung:  - Ermittlung der Kategorieelemente in sql (siehe schema/createCategories.sql und migration/categories.sql)
 --          - speichern mit Labelencodierung in train_label encoded (siehe unten und migration/label_encode.sql)
---              -> label encodierung ist einfach (keine zusätzlichen spalten) und relativ informationsdicht (im vgl. zu speicherung als vchar)
---              -> die rohdaten müssten nach migration gedropt werden um speicher freizugeben
---              -> die labelencodierten daten bieten so mit den Kategorietabellen die relativ zum training statische informationsquelle
---          - Andere encodierungen können dynamisch auf abfrage vorgenommen werden, da der datensatz nicht allzu groß ist
+--              → label encodierung ist einfach (keine zusätzlichen spalten) und relativ informationsdicht (im vgl. zu speicherung als vchar)
+--              → die rohdaten müssten nach migration gedropt werden um speicher freizugeben
+--              → die labelencodierten daten bieten so mit den Kategorietabellen die relativ zum training statische informationsquelle
+--          - Andere encodierungen können dynamisch auf Abfrage vorgenommen werden, da der datensatz nicht allzu groß ist
 
 create table train_label_encoded ( -- trainingsdaten wie testdaten + Fertilizer_Name
     id              bigint primary key,
