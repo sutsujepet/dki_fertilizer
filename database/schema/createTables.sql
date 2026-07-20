@@ -15,6 +15,10 @@
 -- 1:1 abbildung der csv daten
 ---------------------------------
 
+-- Frage: - brauchen wir die test daten von Kaggle? die sind doch eh nicht mit fertilizer gelabelt
+--        - oder existieren die irgendwo geläbelt?
+--        - sonst eigener test/train split nur auf die trainingsdaten von Kaggle
+
 create table test_raw (
     id                  bigint      primary key,
     Temperature         smallint    not null,
@@ -35,6 +39,8 @@ create table train_raw (    -- trainingsdaten wie testdaten + Fertilizer_Name
 ----------------
 -- Encodierung
 ----------------
+
+/* -- Ansatz mit enumeration:
 
 create type soil as enum ( -- Keine direkt feststellbare reihenfolge -> braucht One-Hot Encoding
                            -- Vielleicht sind Clayey und Loamy näher zusammen als der rest aber ka
@@ -76,41 +82,37 @@ create table test_label_encoded ( -- enums haben reihenfolge -> dies wäre Label
 );
 
 create table train_label_encoded ( -- trainingsdaten wie testdaten + Fertilizer_Name
-    like test_raw including all,
+    like test_label_encoded including all,
     Fertilizer_Name     fertilizer not null
-);
+);*/
 
 -- Frage: Wo One Hot encoden?
 -- etvt. wäre es auch möglich Labelencoded zu speichern und dynamisch auf daten Abruf zu one hot encoden
 
 ----------------------------------------------------------------------
 
+-- Problem: - Enums können nicht direkt in integer gecasted werden.
+--          - abfrage von phyton aus resultiert in strings
+--          - ermittlung der Kategorieelemente erfolgt in excel
 
-create temporary table categories_template (-- wird verwendet als dynamisches enum -> laufende aktualisierung bei befüllen der datenbank
-    id serial           primary key,
-    name varchar(32)    unique not null
+-- Lösung:  - Ermittlung der Kategorieelemente in sql (siehe schema/createCategories.sql und migration/categories.sql)
+--          - speichern mit Labelencodierung in train_label encoded (siehe unten und migration/label_encode.sql)
+--              -> label encodierung ist einfach (keine zusätzlichen spalten) und relativ informationsdicht (im vgl. zu speicherung als vchar)
+--              -> die rohdaten müssten nach migration gedropt werden um speicher freizugeben
+--              -> die labelencodierten daten bieten so mit den Kategorietabellen die relativ zum training statische informationsquelle
+--          - Andere encodierungen können dynamisch auf abfrage vorgenommen werden, da der datensatz nicht allzu groß ist
+
+create table train_label_encoded ( -- trainingsdaten wie testdaten + Fertilizer_Name
+    id              bigint primary key,
+    Temperature     smallint not null,
+    Humidity        smallint not null,
+    Moisture        smallint not null,
+    Soil_Type       smallint not null,
+    Crop_Type       smallint not null,
+    Nitrogen        smallint not null,
+    Potassium       smallint not null,
+    Phosphorous     smallint not null,
+    Fertilizer_Name smallint not null
 );
-
-create table soil_categories (like categories_template including all);
-create table crop_categories (like categories_template including all);
-create table fertilizer_categories (like categories_template including all);
-
-/*
-create table encoded (
-    id                  bigint      not null,
-    Temperature         smallint    not null,
-    Humidity            smallint    not null,
-    Potassium           smallint    not null,
-    Moisture            smallint    not null,
-    --Clayey
-    --Loamy
-    --Red
-    --Sandy
-
-    Nitrogen            smallint    not null,
-    Phosphorous         smallint    not null,
-    Fertilizer_Name     varchar(32) not null
-);
-*/
 
 
