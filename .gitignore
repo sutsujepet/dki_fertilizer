@@ -1,0 +1,5 @@
+# ignore model data
+*.joblib   
+
+# ignore pychache
+*.pyc
