@@ -3,6 +3,10 @@ from sqlalchemy import create_engine, URL
 import pandas as pd # abrufen dauert schon etwas vielleich polars nutzen? (https://pola.rs/)
 import psycopg2 # die Bibliothek muss zumindest installiert sein, da sie von create_engine verwendet wird 
 from enum import Enum
+import matplotlib.pyplot as plt
+import numpy as np
+
+import config as c
 
 class Encoding(Enum):
     label = 1
@@ -52,3 +56,19 @@ def load(e: Encoding = Encoding.oneHot):
         
         case _:
             print("Invalid option.")
+
+def visulize(df: pd.DataFrame, n: int):
+    sample = df.sample(n=n, random_state=42)
+
+    plt.figure()
+    plt.scatter(x = sample["nitrogen"],
+                y = sample["potassium"],
+                s = sample["phosphorous"],
+                c = sample["soil_type"],
+                cmap = "Dark2",
+                alpha = 0.6)
+
+    folder_path = Path(c.plots.folder)
+    folder_path.mkdir(parents=True, exist_ok= True)
+    plt.savefig(c.plots.folder + "NP.svg", format="svg")
+    plt.show
