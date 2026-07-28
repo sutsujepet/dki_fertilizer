@@ -33,7 +33,8 @@ model = RandomForestRegressor(
 )
 
 # train  model
-model.fit(X_train, y_train)
+#model.fit(X_train, y_train)
+print(model.__class__.__name__)
 
 # ── Kreuzvalidierung (wichtig bei dünner Datenlage) ──────────────────────
 cv_scores = cross_val_score(

@@ -8,4 +8,4 @@ class model:
 
 @dataclass
 class plots:
-    folder: str                     = "plots/" + model.architecture +"/"
+    folder: str                     = "plots/"
