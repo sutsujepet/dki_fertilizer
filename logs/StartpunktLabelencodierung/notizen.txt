@@ -3,6 +3,9 @@
 - Klassifizierer von skykit-learn merken encodierungsfehler nicht an.
 - Encodierung wurde in datenbank angepasst von 0 anstatt von 1 zu starten.
 -> so gut wie alle getesteten modelle haben sich um ca. 1/3 in CV verbessert.
+-> Erklärung: Metrik MAP@3 nimmt an, dass indizes bei 0 starten
+    -> kein echter performance boost
+    -> fehler bei messung wurde korregiert
 
 - trainiert wurde mit einem Sample von 1000 datenpunkten
 - sonstige parameter sind config.py zu entnehmen
