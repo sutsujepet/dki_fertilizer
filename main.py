@@ -4,6 +4,8 @@ import pandas as pd
 import data
 import models
 
+import config
+
 def main():
 
     # main menu loop
@@ -31,7 +33,7 @@ def main():
                 data.visulize(df, 1000)
             case "t":
                 sample = df.sample(n=1000, random_state=42)
-                models.train(sample)
+                models.train(sample, config.models)
             case _:
                 print("Invalid option.")
         # end match choice

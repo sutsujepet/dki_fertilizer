@@ -3,3 +3,4 @@
 
 # ignore pychache
 *.pyc
+*.cpython-312.pyc

@@ -1,0 +1,109 @@
+─────── DKI Fertilizer ───────
+
+=== Main Menu ===
+[d] load data from sql database
+[v] visulize data
+[t] train models
+Select an option: d
+encoding options:
+[1] Label
+[2] One Hot
+choose encoding: 1
+loading data
+─────── read queries ───────
+lazy connect to database...
+read categories from database...
+crop_categories:
+     id         name
+0    0       Barley
+1    1       Cotton
+2    2  Ground Nuts
+3    3        Maize
+4    4      Millets
+5    5    Oil seeds
+6    6        Paddy
+7    7       Pulses
+8    8    Sugarcane
+9    9      Tobacco
+10  10        Wheat
+fertilizer_categories:
+    id      name
+0   0  10-26-26
+1   1  14-35-14
+2   2  17-17-17
+3   3     20-20
+4   4     28-28
+5   5       DAP
+6   6      Urea
+soil_categories:
+    id    name
+0   0   Black
+1   1  Clayey
+2   2   Loamy
+3   3     Red
+4   4   Sandy
+read training data from database...
+train_label_encoded:
+             id  temperature  humidity  moisture  soil_type  crop_type  nitrogen  potassium  phosphorous  fertilizer_name
+0            0           37        70        36          1          8        36          4            5                4
+1            1           27        69        65          4          4        30          6           18                4
+2            2           29        63        32          4          4        24         12           16                2
+3            3           35        62        54          4          0        39         12            4                0
+4            4           35        58        43          3          6        37          2           16                5
+...        ...          ...       ...       ...        ...        ...       ...        ...          ...              ...
+749995  749995           25        69        30          1          3         8         16            6                4
+749996  749996           37        64        58          2          8        38          8           20                2
+749997  749997           35        68        59          4          2         6         11           29                0
+749998  749998           31        68        29          3          1         9         11           12                3
+749999  749999           33        55        29          2          1         4         10            9                6
+
+[750000 rows x 10 columns]
+─────── DKI Fertilizer ───────
+
+=== Main Menu ===
+[d] load data from sql database
+[v] visulize data
+[t] train models
+Select an option: t
+preprocess data
+train models
+Nearest Neighbors :
+  CV MAP@3 (5-fold): 0.2805 ± 0.0204
+  Test map@3: 0.2242
+Linear SVM :
+  CV MAP@3 (5-fold): 0.2817 ± 0.0218
+  Test map@3: 0.2617
+RBF SVM :
+  CV MAP@3 (5-fold): 0.2797 ± 0.0105
+  Test map@3: 0.2517
+Decision Tree :
+  CV MAP@3 (5-fold): 0.2765 ± 0.0197
+  Test map@3: 0.2492
+Random Forest :
+  CV MAP@3 (5-fold): 0.2840 ± 0.0129
+  Test map@3: 0.2600
+Gradient Boosting :
+  CV MAP@3 (5-fold): 0.2772 ± 0.0145
+  Test map@3: 0.2067
+Neural Net :
+  CV MAP@3 (5-fold): 0.2615 ± 0.0266
+  Test map@3: 0.2100
+AdaBoost :
+  CV MAP@3 (5-fold): 0.2615 ± 0.0172
+  Test map@3: 0.2233
+XGBoost :
+  CV MAP@3 (5-fold): 0.2592 ± 0.0125
+  Test map@3: 0.2550
+Naive Bayes :
+  CV MAP@3 (5-fold): 0.2588 ± 0.0091
+  Test map@3: 0.2525
+QDA :
+  CV MAP@3 (5-fold): 0.2592 ± 0.0150
+  Test map@3: 0.2133
+─────── DKI Fertilizer ───────
+
+=== Main Menu ===
+[d] load data from sql database
+[v] visulize data
+[t] train models
+Select an option: 

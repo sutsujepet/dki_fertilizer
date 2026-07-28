@@ -1,0 +1,8 @@
+- durch nutzen von XGBoost (nicht von skykit-learn) fiehl auf, dass die Label encodierung bei 0 starten sollte
+ (Invalid classes inferred from unique values of `y`.  Expected: [0 1 2 3 4 5 6], got [1 2 3 4 5 6 7])
+- Klassifizierer von skykit-learn merken encodierungsfehler nicht an.
+- Encodierung wurde in datenbank angepasst von 0 anstatt von 1 zu starten.
+-> so gut wie alle getesteten modelle haben sich um ca. 1/3 in CV verbessert.
+
+- trainiert wurde mit einem Sample von 1000 datenpunkten
+- sonstige parameter sind config.py zu entnehmen
