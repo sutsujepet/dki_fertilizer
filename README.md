@@ -2,20 +2,33 @@
 
 Im Rahmen der Lehrveranstaltung „Datengetriebene KI-Entwicklung“ bearbeitet unser Team den
 Kaggle-Wettbewerb „Playground Series Season 5, Episode 6 – Predicting Optimal Fertilizers“.1
+
 Ziel dabei ist es, maschinell zu erlernen, welches Düngemittel für eine bestimmte Feldsituation
 optimal geeignet ist.
+
 Das Projekt umfasst zwei grundlegende Teilaspekte:
+
 1. Identifikation und Umsetzung einer geeigneten Datenhaltung / eines geeigneten
-Datenmanagements für die Daten
+   Datenmanagements für die Daten
 2. Durchführung eines KI-Projektes
+
+---
 
 ## Voraussetzungen
 
-- **Python**: Version 3.12 oder höher [(zum Download)](https://www.python.org/downloads/)
+- **Python:** Version 3.12 oder höher
+  [(zum Download)](https://www.python.org/downloads/)
+
+---
 
 ## Installation
-### 1. Virtuelle Umgebung erstellen (optional, aber empfohlen)
+
+### 1. Virtuelle Umgebung erstellen
+
+*Optional, aber empfohlen.*
+
 Im Projektverzeichnis muss folgender Befehl ausgeführt werden:
+
 ```bash
 # Windows
 python -m venv .venv
@@ -25,11 +38,14 @@ python -m venv .venv
 python3 -m venv venv
 source venv/bin/activate
 ```
+
 ### 2. Abhängigkeiten installieren
 
 ```bash
 pip install -e .
 ```
+
+---
 
 ## Verwendung
 
@@ -39,9 +55,117 @@ pip install -e .
 python -m predicting_optimal_fertilizer.main
 ```
 
+---
+
+## HPC Cluster
+
+### Übersicht
+
+https://docs.hpc.hs-osnabrueck.de/de/
+
+### Verbinden mit VS Code
+
+https://docs.hpc.hs-osnabrueck.de/de/pages/usage/auth/vs-code.html
+
+### Virtuelles Python Environment starten
+
+#### Allgemein
+
+```bash
+source my-venv/bin/activate
+```
+
+#### Von Tapken
+
+```bash
+source /cluster/groups/l_iui_hetapken_dki_ss26/venvs/tensorflow/venv/bin/activate
+```
+
+- beinhaltet nicht alle packete die wir brauchen. (`sqlalchemy`, `psycopg2`)
+
+#### Eigenes Python Environment aufsetzten!
+
+- https://docs.hpc.hs-osnabrueck.de/en/pages/usage/web/apps/python/create-env.html
+
+- danach zum starten von überall:
+
+  ```bash
+  source /cluster/user/$USER/venvs/my-venv/bin/activate
+  ```
+
+- aktuelles verzeichnis wiedergeben:
+
+  ```bash
+  pwd
+  ```
+
+- `requirements.txt` generieren:
+
+  ```bash
+  pip install pipreqs
+  pipreqs pfad/zu/projekt
+  ```
+
+- alle requirements installieren:
+
+  ```bash
+  pip install -r requirements
+  ```
+
+- psycopg2 manuell installieren um build from source zu vermeiden:
+
+  ```bash
+  pip install psycopg2-binary
+  ```
+
+### Slurm Job zum Ausführen
+
+```bash
+srun \
+    --account=l_iui_hetapken_dki_ss26 \
+    --ntasks=1 \
+    --cpus-per-task=2 \
+    --time=HH:MM:SS \
+    --gres=gpu:1g.5gb:1 \
+    python3 <my_script>.py
+```
+
+### Verbinden mit SSH in der Console
+
+Es folgt das benötigte Vorgehen zum anlegen der SSH Config unter Windows:
+
+- Powershell in `C:\Users\<USER>\.ssh` öffnen
+
+- Ordner `hiper4all` anlegen:
+
+  ```bash
+  mkdir -p ~/.ssh/hiper4all
+  ```
+
+- Public/Private Keypair generieren:
+
+  ```bash
+  ssh-keygen -t ed25519 -C <USER> -f hiper4all/id_ed25519
+  ```
+
+- Public Key an Login Node des HPC Clusters senden
+
+  > **Wichtig:** Benutzerkürzel statt `<USER>` angeben!
+
+  ```bash
+  type hiper4all\id_ed25519.pub | ssh <USER>@hpc.hs-osnabrueck.de "cat >> .ssh/authorized_keys"
+  ```
+
+  Der obige Befehl ist das Windows Äquivalent zu `ssh-copy-id`! Die Dokumentation ist an dieser Stelle falsch.
+
+- Nun kann mit `ssh hpc.hs-osnabrueck.de` die Authentifizierung getestet werden.
+
+  SSH sollte automatisch den konfigurierten Benutzer anmelden.
+
+---
+
 ## Autoren
 
 - Justus Tepe
 - Erik Schlichtermann
 - Jan Vorndieke
-
