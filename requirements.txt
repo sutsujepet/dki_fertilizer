@@ -1,6 +1,0 @@
-joblib
-matplotlib
-pandas
-psycopg2-binary
-scikit_learn
-SQLAlchemy

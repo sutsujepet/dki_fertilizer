@@ -1,12 +1,12 @@
 from pathlib import Path
 from sqlalchemy import create_engine, URL
 import pandas as pd # abrufen dauert schon etwas vielleich polars nutzen? (https://pola.rs/)
-import psycopg2 # die Bibliothek muss zumindest installiert sein, da sie von create_engine verwendet wird 
+import psycopg2 # die Bibliothek muss zumindest installiert sein, da sie von create_engine verwendet wird
 from enum import Enum
 import matplotlib.pyplot as plt
 import numpy as np
 
-import config as c
+import predicting_optimal_fertilizer.config as c
 
 class Encoding(Enum):
     label = 1
@@ -48,12 +48,12 @@ def load(e: Encoding = Encoding.oneHot):
             train_label_encoded = pd.read_sql(queries["train_label_encoded"], engine)
             print("train_label_encoded:\n", train_label_encoded)
             return train_label_encoded
-        
+
         case Encoding.oneHot:
             train_one_hot_encoded = pd.read_sql(queries["train_one_hot_encoded"], engine)
             print("train_one_hot_encoded:\n", train_one_hot_encoded)
             return train_one_hot_encoded
-        
+
         case _:
             print("Invalid option.")
 
