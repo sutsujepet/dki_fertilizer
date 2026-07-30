@@ -1,10 +1,10 @@
 # sicherstellen, dass dki_fertilizer das arbeitsverzeichnis ist. Sonst sind die relativen pfade falsch!
 import pandas as pd
 
-import data
-import models
+import predicting_optimal_fertilizer.data as data
+import predicting_optimal_fertilizer.models as models
 
-import config
+import predicting_optimal_fertilizer.config as config
 
 def main():
 
@@ -40,4 +40,5 @@ def main():
     # end while true
 # end main
 
-main()
+if __name__ == "__main__":
+    main()

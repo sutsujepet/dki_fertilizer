@@ -18,10 +18,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 # Metrik
-import metric as m
+import predicting_optimal_fertilizer.metric as m
 
 # Projekt intern
-from config import models
+from predicting_optimal_fertilizer.config import models
 
 def train(df: pd.DataFrame, models: models):
 
@@ -57,7 +57,7 @@ def train(df: pd.DataFrame, models: models):
         map3_scorer = make_scorer(m.mapk_sklearn, response_method="predict_proba", greater_is_better=True)
 
         # skf stellt gleiche Klassenanteile in jedem split sicher
-        skf = StratifiedKFold(n_splits=models.cv_n_splits, shuffle=True, random_state=42) 
+        skf = StratifiedKFold(n_splits=models.cv_n_splits, shuffle=True, random_state=42)
         cv_scores = cross_val_score(clf, X, y, scoring=map3_scorer, cv=skf, n_jobs=-1)
 
         print(f"  CV MAP@3 ({models.cv_n_splits}-fold): {cv_scores.mean():.4f} ± {cv_scores.std():.4f}")
