@@ -5,10 +5,11 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python Debugger: main",
+            "name": "main.py",
             "type": "debugpy",
             "request": "launch",
-            "program": "main.py",
+            "module": "predicting_optimal_fertilizer.main",
+            "pythonArgs": ["-B"],
             "console": "integratedTerminal"
         }
     ]
