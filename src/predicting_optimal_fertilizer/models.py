@@ -1,68 +1,153 @@
-# Authors: The scikit-learn developers
-# SPDX-License-Identifier: BSD-3-Clause
+"""Trainiert und bewertet verschiedene Machine-Learning-Modelle.
 
-import matplotlib.pyplot as plt
-import numpy as np
-from matplotlib.colors import ListedColormap
+Dieses Modul stellt Funktionen bereit, um:
 
-# Daten
-import pandas as pd
-from sklearn.model_selection import train_test_split
+- die Eingabedaten in Trainings- und Testdaten aufzuteilen,
+- verschiedene Klassifikationsmodelle zu trainieren,
+- eine Standardisierung der Eingabedaten innerhalb einer Pipeline
+  durchzuführen,
+- die Modelle mithilfe einer stratifizierten Kreuzvalidierung zu bewerten,
+- die Modelle anhand der MAP@3-Metrik auf dem Testdatensatz zu bewerten.
 
-# Bewertung
-from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold
-from sklearn.metrics import make_scorer
+Die Ergebnisse der einzelnen Verarbeitungsschritte und Modellbewertungen
+werden über den Modul-Logger protokolliert.
 
-# Pipeline, Normalisierung
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+Authors:
+    The scikit-learn developers
 
-# Metrik
-import predicting_optimal_fertilizer.metric as m
+License:
+    SPDX-License-Identifier: BSD-3-Clause
+"""
 
-# Projekt intern
-from predicting_optimal_fertilizer.config import models
+import logging
 
-def train(df: pd.DataFrame, models: models):
+import pandas as pd  # Daten
+from sklearn.metrics import make_scorer  # Bewertung
+from sklearn.model_selection import (  # Bewertung
+    StratifiedKFold,
+    cross_val_score,
+    train_test_split,
+)
+from sklearn.pipeline import make_pipeline  # Pipeline, Normalisierung
+from sklearn.preprocessing import StandardScaler  # Pipeline, Normalisierung
 
-    names = models.names
-    classifiers = models.classifiers
+import predicting_optimal_fertilizer.metric as m  # Metrik
+from predicting_optimal_fertilizer.config.model_config import ModelConfig
 
-    print("preprocess data")
 
-    # preprocess dataset, split into training and test part
+logger = logging.getLogger(__name__)
+
+
+def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
+    """Trainiert und bewertet mehrere Klassifikationsmodelle.
+
+    Die Daten werden zunächst in Trainings- und Testdaten aufgeteilt.
+    Anschließend wird für jedes übergebene Modell eine Pipeline mit
+    StandardScaler erstellt und trainiert. Die Bewertung erfolgt über eine
+    stratifizierte Kreuzvalidierung sowie über die MAP@3-Metrik auf dem
+    Testdatensatz.
+
+    Args:
+        df (pd.DataFrame): DataFrame mit den Trainingsdaten. Die Spalten
+            ``id`` und ``fertilizer_name`` werden speziell behandelt.
+        models (models): Konfiguration der zu trainierenden Modelle. Die
+            Konfiguration enthält die Modellnamen, die Klassifikatoren und die
+            Anzahl der Folds für die Kreuzvalidierung.
+
+    Returns:
+        None: Die Ergebnisse werden über den Logger ausgegeben.
+    """
+    names = model_config.names
+    classifiers = model_config.classifiers
+
+    logger.info("Preprocess data...")
+
+    # Preprocess dataset, split into training and test part
     y = df["fertilizer_name"]
-    X = df.drop(['id', 'fertilizer_name'], axis=1)
+    x = df.drop(["id", "fertilizer_name"], axis=1)
 
-    # 80% Training / 20% Test
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42
+    # 80 % Training / 20 % Test
+    x_train, x_test, y_train, y_test = train_test_split(
+        x,
+        y,
+        test_size=0.2,
+        random_state=42,
     )
 
-    print("train models")
+    logger.info(
+        "Data split completed: %d training samples, %d test samples.",
+        len(x_train),
+        len(x_test),
+    )
 
-    # iterate over classifiers
+    logger.info("Model training started for %d models.", len(classifiers))
+
+    # Iterate over classifiers
     for name, clf in zip(names, classifiers):
+        logger.info("Training model '%s'.", name)
 
-        print(name, ":")
+        clf = make_pipeline(
+            StandardScaler(),
+            clf,
+        )
+        # StandardScaler() für Normalisierung
+        # muss in der Schleife bleiben, sonst Data Leakage
 
-        clf = make_pipeline(StandardScaler(), clf) # StandardScaler() für normalisierung
-                                                   # muss in schleife bleiben, sonst dataleakage
-        clf.fit(X_train, y_train)
-        #score = clf.score(X_test, y_test)
-        #map3_scoring = make_scorer(m.mapk, response_method='predict_proba', k=3)
+        clf.fit(x_train, y_train)
+
+        # score = clf.score(X_test, y_test)
+        # map3_scoring = make_scorer(
+        #     m.mapk,
+        #     response_method="predict_proba",
+        #     k=3,
+        # )
 
         # Kreuzvalidierung
-        #cv_scores = cross_val_score(clf, X, y, cv=5, scoring=map3_scoring, n_jobs=-1)
-        map3_scorer = make_scorer(m.mapk_sklearn, response_method="predict_proba", greater_is_better=True)
+        # cv_scores = cross_val_score(
+        #     clf,
+        #     X,
+        #     y,
+        #     cv=5,
+        #     scoring=map3_scoring,
+        #     n_jobs=-1,
+        # )
 
-        # skf stellt gleiche Klassenanteile in jedem split sicher
-        skf = StratifiedKFold(n_splits=models.cv_n_splits, shuffle=True, random_state=42)
-        cv_scores = cross_val_score(clf, X, y, scoring=map3_scorer, cv=skf, n_jobs=-1)
+        map3_scorer = make_scorer(
+            m.mapk_sklearn,
+            response_method="predict_proba",
+            greater_is_better=True,
+        )
 
-        print(f"  CV MAP@3 ({models.cv_n_splits}-fold): {cv_scores.mean():.4f} ± {cv_scores.std():.4f}")
+        # StratifiedKFold stellt gleiche Klassenanteile in jedem Split sicher
+        skf = StratifiedKFold(
+            n_splits=model_config.cv_n_splits,
+            shuffle=True,
+            random_state=42,
+        )
+
+        cv_scores = cross_val_score(
+            clf,
+            x,
+            y,
+            scoring=map3_scorer,
+            cv=skf,
+            n_jobs=-1,
+        )
+
+        logger.info(
+            "Model '%s': CV MAP@3 (%d-fold): %.4f ± %.4f",
+            name,
+            model_config.cv_n_splits,
+            cv_scores.mean(),
+            cv_scores.std(),
+        )
 
         # Testset-Bewertung
-        y_pred = clf.predict_proba(X_test)
-        map3 = m.mapk(y_test, y_pred, 3) # MAP@3 Metric (k = 3)
-        print(f"  Test map@3: {map3:.4f}")
+        y_pred = clf.predict_proba(x_test)
+        map3 = m.mapk(y_test, y_pred, 3)  # MAP@3 Metric (k = 3)
+
+        logger.info(
+            "Model '%s': Test MAP@3: %.4f",
+            name,
+            map3,
+        )
