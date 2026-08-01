@@ -209,6 +209,7 @@ Dadurch werden alle mit DVC versionierten Dateien (z. B. Trainingsdaten und Mode
 Nach dem Training und nachdem neue Modelle oder andere DVC-Dateien mit `dvc add` aktualisiert wurden:
 
 ```bash
+dvc add artifacts/models
 dvc push
 ```
 
@@ -216,7 +217,7 @@ Dadurch werden die neuen DVC-Dateien in den gemeinsamen NetCase-Ordner hochgelad
 
 > **Hinweis:** Änderungen an den `.dvc`-Dateien sowie an Konfigurations- oder Parameterdateien müssen zusätzlich wie gewohnt mit Git committed und gepusht werden.
 
-### Nutzung von DVC
+###  Bei Änderungen der Daten in SQL
 
 Snapshot der Daten liegt auf netcase: training_data.parquet
 
@@ -248,7 +249,6 @@ Späterer Zugriff auf die "alten" Daten:
 git checkout <alter_commit>
 dvc pull
 ```
-
 
 ## Autoren
 
