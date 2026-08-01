@@ -19,6 +19,10 @@ License:
     SPDX-License-Identifier: BSD-3-Clause
 """
 
+from pathlib import Path
+
+import joblib
+
 import logging
 
 import pandas as pd  # Daten
@@ -36,6 +40,8 @@ from predicting_optimal_fertilizer.config.model_config import ModelConfig
 
 
 logger = logging.getLogger(__name__)
+
+MODEL_DIRECTORY = Path("artifacts/models") # Pfad für die Speicherung der trainierten Modelle
 
 
 def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
@@ -150,4 +156,23 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
             "Model '%s': Test MAP@3: %.4f",
             name,
             map3,
+        )
+
+        # Speicherung der trainierten Modelle
+        MODEL_DIRECTORY.mkdir(parents=True, exist_ok=True)
+
+        safe_name = (
+            name.lower()
+            .replace(" ", "_")
+            .replace("-", "_")
+        )
+
+        model_path = MODEL_DIRECTORY / f"{safe_name}.joblib"
+
+        joblib.dump(clf, model_path)
+
+        logger.info(
+            "Model '%s' saved to '%s'.",
+            name,
+            model_path,
         )

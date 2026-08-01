@@ -194,7 +194,7 @@ dvc remote modify --local netcase password "<PASSWORT>"
 
 Die Datei `.dvc/config.local` wird **nicht** in Git versioniert und enthält nur benutzerspezifische Zugangsdaten.
 
-## Daten und Modelle herunterladen
+### Daten und Modelle herunterladen
 
 Nach dem Klonen des Repositorys:
 
@@ -204,7 +204,7 @@ dvc pull
 
 Dadurch werden alle mit DVC versionierten Dateien (z. B. Trainingsdaten und Modelle) aus dem gemeinsamen NetCase-Ordner heruntergeladen.
 
-## Änderungen hochladen
+### Änderungen hochladen
 
 Nach dem Training und nachdem neue Modelle oder andere DVC-Dateien mit `dvc add` aktualisiert wurden:
 
@@ -215,6 +215,39 @@ dvc push
 Dadurch werden die neuen DVC-Dateien in den gemeinsamen NetCase-Ordner hochgeladen.
 
 > **Hinweis:** Änderungen an den `.dvc`-Dateien sowie an Konfigurations- oder Parameterdateien müssen zusätzlich wie gewohnt mit Git committed und gepusht werden.
+
+### Nutzung von DVC
+
+Snapshot der Daten liegt auf netcase: training_data.parquet
+
+Git speichert nur die zugehörige dvc-Datei: training_data.parquet.dvc
+
+Bei folgenden Änderungen der Daten muss __export_training_data.py__ erneut ausgeführt werden:
+
+- Daten in PostgreSQL
+- Labels
+- Spalten oder Features
+- SQL-Abfragen
+- Encoding
+- Filterung der Trainingsdaten
+
+Danach:
+
+```bash
+dvc add data/raw/training_data.parquet
+dvc push
+git add data/raw/training_data.parquet.dvc
+git commit -m "Update training dataset"
+git push
+```
+Dadurch wird in Netcase der neue Snapshot abgelegt.
+
+Späterer Zugriff auf die "alten" Daten:
+
+```bash
+git checkout <alter_commit>
+dvc pull
+```
 
 
 ## Autoren
