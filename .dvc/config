@@ -1,0 +1,5 @@
+[core]
+    remote = netcase
+['remote "netcase"']
+    url = webdavs://netcase.hs-osnabrueck.de/remote.php/dav/files/justtepe/dki_remote
+    user = justtepe

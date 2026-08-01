@@ -164,6 +164,59 @@ Es folgt das benötigte Vorgehen zum anlegen der SSH Config unter Windows:
 
 ---
 
+## DVC
+
+### DVC-Remote konfigurieren
+
+Jedes Teammitglied ersetzt `<BENUTZERNAME>` durch den eigenen NetCase-Benutzernamen:
+
+```bash
+dvc remote add -d netcase "webdavs://netcase.hs-osnabrueck.de/remote.php/dav/files/<BENUTZERNAME>/dki_remote"
+```
+
+Benutzernamen konfigurieren:
+
+```bash
+dvc remote modify netcase user "<BENUTZERNAME>"
+```
+
+Passwort bei Bedarf abfragen:
+
+```bash
+dvc remote modify --local netcase ask_password true
+```
+
+Alternativ kann das Passwort lokal gespeichert werden:
+
+```bash
+dvc remote modify --local netcase password "<PASSWORT>"
+```
+
+Die Datei `.dvc/config.local` wird **nicht** in Git versioniert und enthält nur benutzerspezifische Zugangsdaten.
+
+## Daten und Modelle herunterladen
+
+Nach dem Klonen des Repositorys:
+
+```bash
+dvc pull
+```
+
+Dadurch werden alle mit DVC versionierten Dateien (z. B. Trainingsdaten und Modelle) aus dem gemeinsamen NetCase-Ordner heruntergeladen.
+
+## Änderungen hochladen
+
+Nach dem Training und nachdem neue Modelle oder andere DVC-Dateien mit `dvc add` aktualisiert wurden:
+
+```bash
+dvc push
+```
+
+Dadurch werden die neuen DVC-Dateien in den gemeinsamen NetCase-Ordner hochgeladen.
+
+> **Hinweis:** Änderungen an den `.dvc`-Dateien sowie an Konfigurations- oder Parameterdateien müssen zusätzlich wie gewohnt mit Git committed und gepusht werden.
+
+
 ## Autoren
 
 - Justus Tepe
