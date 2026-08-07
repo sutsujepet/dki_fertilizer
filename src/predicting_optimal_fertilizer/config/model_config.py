@@ -19,6 +19,9 @@ Hinweis:
 
 from dataclasses import dataclass
 
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler  # Pipeline, Normalisierung
+
 from sklearn.discriminant_analysis import QuadraticDiscriminantAnalysis
 from sklearn.ensemble import (
     AdaBoostClassifier,
@@ -67,59 +70,108 @@ class ModelConfig:
     ]
 
     classifiers = [
-        # Für die MAP@3-Metrik muss bei den unterstützten Klassifikatoren
-        # probability=True gesetzt sein.
-        KNeighborsClassifier(3),
-        SVC(
-            kernel="linear",
-            C=0.025,
-            probability=True,
-            random_state=42,
+        # Für die MAP@3-Metrik muss bei den unterstützten Klassifikatoren probability=True gesetzt sein.
+        # Hinweis: Baum basierte modelle benötigen keine Normalisierung.
+        # Normalisierung darf nicht ausgeklammert werden, da es sonst Data Leakage gibt.
+        
+        make_pipeline(
+            StandardScaler(),
+            KNeighborsClassifier(3)
         ),
-        SVC(
-            gamma=2,
-            C=1,
-            probability=True,
-            random_state=42,
+
+        make_pipeline(
+            StandardScaler(),
+            SVC(
+                kernel="linear",
+                C=0.025,
+                probability=True,
+                random_state=42,
+            )
         ),
-        # GaussianProcessClassifier(
-        #     1.0 * RBF(
-        #         length_scale=1.0,
-        #         length_scale_bounds=(1e-5, 1e9),
-        #     ),
-        #     random_state=42,
+
+        make_pipeline(
+            StandardScaler(),
+            SVC(
+                gamma=2,
+                C=1,
+                probability=True,
+                random_state=42,
+            )
+        ),
+
+        # make_pipeline(
+        #     StandardScaler(),
+        #     GaussianProcessClassifier(
+        #         1.0 * RBF(
+        #             length_scale=1.0,
+        #             length_scale_bounds=(1e-5, 1e9),
+        #         ),
+        #         random_state=42,
+        #     )
         # ),
-        DecisionTreeClassifier(
-            max_depth=5,
-            random_state=42,
+
+        make_pipeline(
+            StandardScaler(),
+            DecisionTreeClassifier(
+                max_depth=5,
+                random_state=42,
+            )
         ),
-        RandomForestClassifier(
-            max_depth=5,
-            n_estimators=10,
-            max_features="sqrt",
-            random_state=42,
+
+        make_pipeline(
+            StandardScaler(),
+            RandomForestClassifier(
+                max_depth=5,
+                n_estimators=10,
+                max_features="sqrt",
+                random_state=42,
+            )
         ),
-        GradientBoostingClassifier(
-            max_depth=5,
-            n_estimators=10,
-            max_features="sqrt",
-            random_state=42,
+
+        make_pipeline(
+            StandardScaler(),
+            GradientBoostingClassifier(
+                max_depth=5,
+                n_estimators=10,
+                max_features="sqrt",
+                random_state=42,
+            )
         ),
-        MLPClassifier(
-            alpha=1,
-            max_iter=1000,
-            random_state=42,
+
+        make_pipeline(
+            StandardScaler(),
+            MLPClassifier(
+                alpha=1,
+                max_iter=1000,
+                random_state=42,
+            )
         ),
-        AdaBoostClassifier(
-            random_state=42,
+
+        make_pipeline(
+            StandardScaler(),
+            AdaBoostClassifier(
+                random_state=42,
+            )
         ),
-        XGBClassifier(
-            max_depth=5,
-            n_estimators=10,
-            random_state=42,
+
+        make_pipeline(
+            StandardScaler(),
+            XGBClassifier(
+                max_depth=5,
+                n_estimators=10,
+                random_state=42,
+            )
         ),
-        GaussianNB(),
-        QuadraticDiscriminantAnalysis(),
+
+        make_pipeline(
+            StandardScaler(),
+            GaussianNB()
+        ),
+
+        make_pipeline(
+            StandardScaler(),
+            QuadraticDiscriminantAnalysis()
+        ),
     ]
 
     folder: str = "models/"

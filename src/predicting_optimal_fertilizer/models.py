@@ -33,7 +33,6 @@ from sklearn.model_selection import (  # Bewertung
     train_test_split,
 )
 from sklearn.pipeline import make_pipeline  # Pipeline, Normalisierung
-from sklearn.preprocessing import StandardScaler  # Pipeline, Normalisierung
 
 import predicting_optimal_fertilizer.metric as m  # Metrik
 from predicting_optimal_fertilizer.config.model_config import ModelConfig
@@ -92,13 +91,6 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
     # Iterate over classifiers
     for name, clf in zip(names, classifiers):
         logger.info("Training model '%s'.", name)
-
-        clf = make_pipeline(
-            StandardScaler(),
-            clf,
-        )
-        # StandardScaler() für Normalisierung
-        # muss in der Schleife bleiben, sonst Data Leakage
 
         clf.fit(x_train, y_train)
 
