@@ -91,6 +91,7 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
     # Iterate over classifiers
     for name, clf in zip(names, classifiers):
         logger.info("Training model '%s'.", name)
+        logger.debug("params: %s", clf.get_params())
 
         clf.fit(x_train, y_train)
 
