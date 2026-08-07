@@ -80,8 +80,8 @@ def main() -> None:
             case "t":
                 logger.debug("Option '[t] train models' selected.")
 
-                sample = df.sample(n=1000, random_state=42)
-                models.train(sample, config.ModelConfig)
+                #sample = df.sample(n=1000, random_state=42)
+                models.train(df, config.ModelConfig)
 
             case _:
                 logger.warning("Invalid option: '%s'", choice)
