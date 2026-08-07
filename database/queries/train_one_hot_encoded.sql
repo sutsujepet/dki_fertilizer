@@ -1,12 +1,13 @@
 -- postgreSQL kennt kein natives transponieren bzw. pivoting.
 -- Die spalten namen müssen vor der ausführung bekannt sein.
 -- somit folgt die unten aufgeführte einzig mögliche lösung für one hot encoding
--- der kategorischen spalten soil_type, crop_type und fertilizer_name.
+-- der kategorischen spalten soil_type und crop_type.
+-- Da fertilizer_name die Zielklasse ist, muss hier Label encoding verwendet werden (Durch Scikit-learn verlangt)
 -- Alternativ könnte die aufgeführte lösung dynamisch generiert werden:
 --      - dies wäre z.b. mit einer bibliothek wie dbt_ml_preprocessing
 --        (https://hub.getdbt.com/omnata-labs/dbt_ml_preprocessing/latest/)
 --      - oder anderweitigem bauen dieser sql-query möglich
--- bei dieser lösung müssen neue soil, crop oder fertilizer typen manuell eingepflegt werden.
+-- bei dieser lösung müssen neue soil oder crop typen manuell eingepflegt werden.
 
 select id,
        temperature,
@@ -33,12 +34,6 @@ select id,
        Nitrogen,
        Potassium,
        Phosphorous,
-       -- fertilizer_name one hot encoded
-       fertilizer_name = '0' as fertilizer_0,
-       fertilizer_name = '1' as fertilizer_1,
-       fertilizer_name = '2' as fertilizer_2,
-       fertilizer_name = '3' as fertilizer_3,
-       fertilizer_name = '4' as fertilizer_4,
-       fertilizer_name = '5' as fertilizer_5,
-       fertilizer_name = '6' as fertilizer_6
+       -- fertilizer_name label encoded
+       fertilizer_name
 from train_label_encoded;

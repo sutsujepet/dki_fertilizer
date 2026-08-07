@@ -33,7 +33,6 @@ from sklearn.model_selection import (  # Bewertung
     train_test_split,
 )
 from sklearn.pipeline import make_pipeline  # Pipeline, Normalisierung
-from sklearn.preprocessing import StandardScaler  # Pipeline, Normalisierung
 
 import predicting_optimal_fertilizer.metric as m  # Metrik
 from predicting_optimal_fertilizer.config.model_config import ModelConfig
@@ -77,6 +76,7 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
         x,
         y,
         test_size=0.2,
+        stratify=y,
         random_state=42,
     )
 
@@ -91,32 +91,9 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
     # Iterate over classifiers
     for name, clf in zip(names, classifiers):
         logger.info("Training model '%s'.", name)
-
-        clf = make_pipeline(
-            StandardScaler(),
-            clf,
-        )
-        # StandardScaler() für Normalisierung
-        # muss in der Schleife bleiben, sonst Data Leakage
+        logger.debug("params: %s", clf.get_params())
 
         clf.fit(x_train, y_train)
-
-        # score = clf.score(X_test, y_test)
-        # map3_scoring = make_scorer(
-        #     m.mapk,
-        #     response_method="predict_proba",
-        #     k=3,
-        # )
-
-        # Kreuzvalidierung
-        # cv_scores = cross_val_score(
-        #     clf,
-        #     X,
-        #     y,
-        #     cv=5,
-        #     scoring=map3_scoring,
-        #     n_jobs=-1,
-        # )
 
         map3_scorer = make_scorer(
             m.mapk_sklearn,
@@ -133,8 +110,8 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
 
         cv_scores = cross_val_score(
             clf,
-            x,
-            y,
+            x_train,
+            y_train,
             scoring=map3_scorer,
             cv=skf,
             n_jobs=-1,
