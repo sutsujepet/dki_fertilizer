@@ -221,6 +221,7 @@ def visualize(df: pd.DataFrame, n: int) -> None:
     nominal.associations(
         dataset=dfs,
         nominal_columns=["crop_type", "soil_type", "fertilizer_name"], # Spalten, die Kategorisch sind
-        mark_columns=True,
+        #mark_columns=True,
+        figsize=(10,10),
         filename=model_config.PlotConfig.folder + "associations.svg"
     )
