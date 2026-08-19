@@ -24,6 +24,7 @@ from sqlalchemy.engine import Engine
 
 import predicting_optimal_fertilizer.config.model_config as model_config
 
+from dython import nominal
 
 logger = logging.getLogger(__name__)
 
@@ -202,27 +203,25 @@ def load(e: Encoding = Encoding.ONE_HOT) -> pd.DataFrame:
 
 
 def visualize(df: pd.DataFrame, n: int) -> None:
-    """Visualisiert eine Stichprobe eines DataFrames.
+    """Visualisiert eine Stichprobe eines labelencodiertden DataFrames.
 
     Args:
-        df (pd.DataFrame): DataFrame, aus dem eine Stichprobe visualisiert
+        df (pd.DataFrame): Labelencodiertes DataFrame, aus dem eine Stichprobe visualisiert
             werden soll.
         n (int): Anzahl der Datensätze, die für die Visualisierung verwendet
             werden sollen.
     """
-    sample = df.sample(n=n, random_state=42)
 
-    plt.figure()
-    plt.scatter(
-        x=sample["nitrogen"],
-        y=sample["potassium"],
-        s=sample["phosphorous"],
-        c=sample["soil_type"],
-        cmap="Dark2",
-        alpha=0.6,
-    )
+    #dfs = df.sample(n=n, random_state=42).drop(["id"])
+    dfs = df.drop(["id"], axis=1)
 
     folder_path = Path(model_config.PlotConfig.folder)
     folder_path.mkdir(parents=True, exist_ok=True)
-    plt.savefig(model_config.PlotConfig.folder + "NP.svg")
-    plt.show()
+
+    nominal.associations(
+        dataset=dfs,
+        nominal_columns=["crop_type", "soil_type", "fertilizer_name"], # Spalten, die Kategorisch sind
+        #mark_columns=True,
+        figsize=(10,10),
+        filename=model_config.PlotConfig.folder + "associations.svg"
+    )

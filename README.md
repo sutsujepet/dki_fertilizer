@@ -37,6 +37,9 @@ python -m venv .venv
 # macOS/Linux
 python3 -m venv venv
 source venv/bin/activate
+
+# zum deaktivieren unter allen Betriebssystemen
+deactivate
 ```
 
 ### 2. Abhängigkeiten installieren
@@ -128,6 +131,16 @@ srun \
     --time=HH:MM:SS \
     --gres=gpu:1g.5gb:1 \
     python3 <my_script>.py
+
+# Beispiel
+
+srun \
+    --account=l_iui_hetapken_dki_ss26 \
+    --ntasks=1 \
+    --cpus-per-task=2 \
+    --time=08:00:00 \
+    --gres=gpu:1g.5gb:1 \
+    python3 -m predicting_optimal_fertilizer.main
 ```
 
 ### Verbinden mit SSH in der Console
