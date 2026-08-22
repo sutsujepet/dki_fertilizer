@@ -38,6 +38,9 @@ from sklearn.svm import LinearSVC, SVC
 from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
+import optuna
+import optunahub
+
 
 @dataclass
 class ModelConfig:
@@ -52,11 +55,12 @@ class ModelConfig:
     """
 
     cv_n_splits: int = 5
+    optuna_n_trials: int = 30
     """Anzahl der Splits für die Kreuzvalidierung."""
 
     names = [
         "Nearest Neighbors",
-        "Linear SVM",
+        # "Linear SVM",
         # "RBF SVM",
         # "Gaussian Process",  # Liefert schlechte CV-Werte und eine
         # Upper-Bound-Warnung.
@@ -70,6 +74,8 @@ class ModelConfig:
         # "QDA",
     ]
 
+
+
     classifiers = [
         # Für die MAP@3-Metrik muss bei den unterstützten Klassifikatoren probability=True gesetzt sein.
         # Hinweis: Baum basierte modelle benötigen keine Normalisierung.
@@ -80,16 +86,16 @@ class ModelConfig:
             KNeighborsClassifier()
         ),
 
-        make_pipeline(
-            StandardScaler(),
-            CalibratedClassifierCV(
-                LinearSVC(
-                    C=1,
-                    random_state=42,
-                ),
-                cv=3,
-            ),
-        ),
+        # make_pipeline(
+        #     StandardScaler(),
+        #     CalibratedClassifierCV(
+        #         LinearSVC(
+        #             C=1,
+        #             random_state=42,
+        #         ),
+        #         cv=3,
+        #     ),
+        # ),
 
         # make_pipeline(
         #     StandardScaler(),
