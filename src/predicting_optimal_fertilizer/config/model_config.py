@@ -60,8 +60,8 @@ class ModelConfig:
 
     names = [
         # "Nearest Neighbors",
-        "Linear SVM",
-        # "RBF SVM",
+        # "Linear SVM",
+        "RBF SVM",
         # "Gaussian Process",  # Liefert schlechte CV-Werte und eine
         # Upper-Bound-Warnung.
         # "Decision Tree",
@@ -86,28 +86,28 @@ class ModelConfig:
         #     KNeighborsClassifier()
         # ),
 
-        make_pipeline(
-            StandardScaler(),
-            CalibratedClassifierCV(
-                LinearSVC(
-                    C=1,
-                    random_state=42,
-                ),
-                cv=3,
-            ),
-        ),
-
         # make_pipeline(
         #     StandardScaler(),
         #     CalibratedClassifierCV(
-        #         SVC(
-        #             gamma="scale",
+        #         LinearSVC(
         #             C=1,
         #             random_state=42,
         #         ),
-        #         ensemble=False,
+        #         cv=3,
         #     ),
         # ),
+
+        make_pipeline(
+            StandardScaler(),
+            CalibratedClassifierCV(
+                SVC(
+                    gamma="scale",
+                    C=1,
+                    random_state=42,
+                ),
+                ensemble=False,
+            ),
+        ),
 
         # make_pipeline(
         #     StandardScaler(),

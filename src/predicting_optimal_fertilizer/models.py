@@ -48,13 +48,109 @@ logger = logging.getLogger(__name__)
 
 MODEL_DIRECTORY = Path("artifacts/models") # Pfad für die Speicherung der trainierten Modelle
 
-def optimize_linear_svm(
+# def optimize_linear_svm(
+#     clf: Pipeline,
+#     x_train: pd.DataFrame,
+#     y_train: pd.Series,
+#     model_config: ModelConfig,
+# ):
+#     """Optimiert den LinearSVC mit Optuna."""
+
+#     map3_scorer = make_scorer(
+#         m.mapk_sklearn,
+#         response_method="predict_proba",
+#         greater_is_better=True,
+#     )
+
+#     skf = StratifiedKFold(
+#         n_splits=model_config.cv_n_splits,
+#         shuffle=True,
+#         random_state=42,
+#     )
+
+#     def objective(trial: optuna.Trial) -> float:
+#         trial_clf = clone(clf)
+
+#         trial_clf.set_params(
+#             calibratedclassifiercv__estimator__C=trial.suggest_float(
+#                 "C",
+#                 1e-4,
+#                 1e3,
+#                 log=True,
+#             ),
+#         )
+
+#         logger.info(
+#             "Optuna trial %d: C=%.6f",
+#             trial.number,
+#             trial_clf.get_params()[
+#                 "calibratedclassifiercv__estimator__C"
+#             ],
+#         )
+
+#         cv_scores = cross_val_score(
+#             trial_clf,
+#             x_train,
+#             y_train,
+#             scoring=map3_scorer,
+#             cv=skf,
+#             n_jobs=-1,
+#         )
+
+#         score = cv_scores.mean()
+
+#         logger.info(
+#             "Optuna trial %d finished: MAP@3=%.4f | C=%.6f",
+#             trial.number,
+#             score,
+#             trial_clf.get_params()[
+#                 "calibratedclassifiercv__estimator__C"
+#             ],
+#         )
+
+#         return score
+
+#     module = optunahub.load_module(
+#         package="samplers/auto_sampler"
+#     )
+
+#     study = optuna.create_study(
+#         direction="maximize",
+#         sampler=module.AutoSampler(),
+#         timeout=8 * 60 * 60,
+#     )
+
+#     study.optimize(
+#         objective,
+#         n_trials=model_config.optuna_n_trials,
+#     )
+
+#     logger.info(
+#         "Best Linear SVM CV MAP@3: %.4f",
+#         study.best_value,
+#     )
+
+#     logger.info(
+#         "Best Linear SVM parameters: %s",
+#         study.best_params,
+#     )
+
+#     best_clf = clone(clf)
+
+#     best_clf.set_params(
+#         calibratedclassifiercv__estimator__C=study.best_params["C"],
+#     )
+
+#     return best_clf
+
+
+def optimize_rbf_svm(
     clf: Pipeline,
     x_train: pd.DataFrame,
     y_train: pd.Series,
     model_config: ModelConfig,
 ):
-    """Optimiert den LinearSVC mit Optuna."""
+    """Optimiert eine RBF-SVM mit Optuna."""
 
     map3_scorer = make_scorer(
         m.mapk_sklearn,
@@ -78,13 +174,22 @@ def optimize_linear_svm(
                 1e3,
                 log=True,
             ),
+            calibratedclassifiercv__estimator__gamma=trial.suggest_float(
+                "gamma",
+                1e-5,
+                1e1,
+                log=True,
+            ),
         )
 
         logger.info(
-            "Optuna trial %d: C=%.6f",
+            "Optuna trial %d: C=%.6f, gamma=%.6f",
             trial.number,
             trial_clf.get_params()[
                 "calibratedclassifiercv__estimator__C"
+            ],
+            trial_clf.get_params()[
+                "calibratedclassifiercv__estimator__gamma"
             ],
         )
 
@@ -100,11 +205,14 @@ def optimize_linear_svm(
         score = cv_scores.mean()
 
         logger.info(
-            "Optuna trial %d finished: MAP@3=%.4f | C=%.6f",
+            "Optuna trial %d finished: MAP@3=%.4f | C=%.6f, gamma=%.6f",
             trial.number,
             score,
             trial_clf.get_params()[
                 "calibratedclassifiercv__estimator__C"
+            ],
+            trial_clf.get_params()[
+                "calibratedclassifiercv__estimator__gamma"
             ],
         )
 
@@ -117,21 +225,21 @@ def optimize_linear_svm(
     study = optuna.create_study(
         direction="maximize",
         sampler=module.AutoSampler(),
-        timeout=8 * 60 * 60,
     )
 
     study.optimize(
         objective,
         n_trials=model_config.optuna_n_trials,
+        timeout=12*60*60,
     )
 
     logger.info(
-        "Best Linear SVM CV MAP@3: %.4f",
+        "Best RBF SVM CV MAP@3: %.4f",
         study.best_value,
     )
 
     logger.info(
-        "Best Linear SVM parameters: %s",
+        "Best RBF SVM parameters: %s",
         study.best_params,
     )
 
@@ -139,9 +247,12 @@ def optimize_linear_svm(
 
     best_clf.set_params(
         calibratedclassifiercv__estimator__C=study.best_params["C"],
+        calibratedclassifiercv__estimator__gamma=study.best_params["gamma"],
     )
 
     return best_clf
+
+
 
 def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
     """Trainiert und bewertet mehrere Klassifikationsmodelle.
@@ -198,6 +309,21 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
             logger.info("Starting Optuna optimization for '%s'.", name)
 
             clf = optimize_linear_svm(
+                clf,
+                x_train,
+                y_train,
+                model_config,
+            )
+
+            logger.info(
+                "Optimized params: %s",
+                clf.get_params(),
+            )
+
+        if name == "RBF SVM":
+            logger.info("Starting Optuna optimization for '%s'.", name)
+
+            clf = optimize_rbf_svm(
                 clf,
                 x_train,
                 y_train,
