@@ -48,14 +48,13 @@ logger = logging.getLogger(__name__)
 
 MODEL_DIRECTORY = Path("artifacts/models") # Pfad für die Speicherung der trainierten Modelle
 
-
-def optimize_knn(clf: Pipeline,
+def optimize_linear_svm(
+    clf: Pipeline,
     x_train: pd.DataFrame,
     y_train: pd.Series,
     model_config: ModelConfig,
 ):
-
-    """Optimiert den KNeighborsClassifier mit Optuna."""
+    """Optimiert den LinearSVC mit Optuna."""
 
     map3_scorer = make_scorer(
         m.mapk_sklearn,
@@ -73,27 +72,20 @@ def optimize_knn(clf: Pipeline,
         trial_clf = clone(clf)
 
         trial_clf.set_params(
-            kneighborsclassifier__n_neighbors=trial.suggest_int(
-                "n_neighbors",
-                1,
-                50,
-            ),
-            kneighborsclassifier__weights=trial.suggest_categorical(
-                "weights",
-                ["uniform", "distance"],
-            ),
-            kneighborsclassifier__metric=trial.suggest_categorical(
-                "metric",
-                ["euclidean", "manhattan"],
+            calibratedclassifiercv__estimator__C=trial.suggest_float(
+                "C",
+                1e-4,
+                1e3,
+                log=True,
             ),
         )
 
         logger.info(
-            "Optuna trial %d: n_neighbors=%d, weights=%s, metric=%s",
+            "Optuna trial %d: C=%.6f",
             trial.number,
-            trial_clf.get_params()["kneighborsclassifier__n_neighbors"],
-            trial_clf.get_params()["kneighborsclassifier__weights"],
-            trial_clf.get_params()["kneighborsclassifier__metric"],
+            trial_clf.get_params()[
+                "calibratedclassifiercv__estimator__C"
+            ],
         )
 
         cv_scores = cross_val_score(
@@ -105,16 +97,18 @@ def optimize_knn(clf: Pipeline,
             n_jobs=-1,
         )
 
+        score = cv_scores.mean()
+
         logger.info(
-            "Optuna trial %d finished: MAP@3=%.4f | n_neighbors=%d, weights=%s, metric=%s",
+            "Optuna trial %d finished: MAP@3=%.4f | C=%.6f",
             trial.number,
-            cv_scores.mean(),
-            trial_clf.get_params()["kneighborsclassifier__n_neighbors"],
-            trial_clf.get_params()["kneighborsclassifier__weights"],
-            trial_clf.get_params()["kneighborsclassifier__metric"],
+            score,
+            trial_clf.get_params()[
+                "calibratedclassifiercv__estimator__C"
+            ],
         )
 
-        return cv_scores.mean()
+        return score
 
     module = optunahub.load_module(
         package="samplers/auto_sampler"
@@ -131,27 +125,19 @@ def optimize_knn(clf: Pipeline,
     )
 
     logger.info(
-        "Best KNN CV MAP@3: %.4f",
+        "Best Linear SVM CV MAP@3: %.4f",
         study.best_value,
     )
 
     logger.info(
-        "Best KNN parameters: %s",
+        "Best Linear SVM parameters: %s",
         study.best_params,
     )
 
     best_clf = clone(clf)
 
     best_clf.set_params(
-        kneighborsclassifier__n_neighbors=study.best_params[
-            "n_neighbors"
-        ],
-        kneighborsclassifier__weights=study.best_params[
-            "weights"
-        ],
-        kneighborsclassifier__metric=study.best_params[
-            "metric"
-        ],
+        calibratedclassifiercv__estimator__C=study.best_params["C"],
     )
 
     return best_clf
@@ -207,10 +193,10 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
         logger.debug("params: %s", clf.get_params())
 
         # Optuna
-        if name == "Nearest Neighbors":
+        if name == "Linear SVM":
             logger.info("Starting Optuna optimization for '%s'.", name)
 
-            clf = optimize_knn(
+            clf = optimize_linear_svm(
                 clf,
                 x_train,
                 y_train,

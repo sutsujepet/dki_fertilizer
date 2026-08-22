@@ -59,8 +59,8 @@ class ModelConfig:
     """Anzahl der Splits für die Kreuzvalidierung."""
 
     names = [
-        "Nearest Neighbors",
-        # "Linear SVM",
+        # "Nearest Neighbors",
+        "Linear SVM",
         # "RBF SVM",
         # "Gaussian Process",  # Liefert schlechte CV-Werte und eine
         # Upper-Bound-Warnung.
@@ -81,21 +81,21 @@ class ModelConfig:
         # Hinweis: Baum basierte modelle benötigen keine Normalisierung.
         # Normalisierung darf nicht ausgeklammert werden, da es sonst Data Leakage gibt.
         
-        make_pipeline(
-            StandardScaler(),
-            KNeighborsClassifier()
-        ),
-
         # make_pipeline(
         #     StandardScaler(),
-        #     CalibratedClassifierCV(
-        #         LinearSVC(
-        #             C=1,
-        #             random_state=42,
-        #         ),
-        #         cv=3,
-        #     ),
+        #     KNeighborsClassifier()
         # ),
+
+        make_pipeline(
+            StandardScaler(),
+            CalibratedClassifierCV(
+                LinearSVC(
+                    C=1,
+                    random_state=42,
+                ),
+                cv=3,
+            ),
+        ),
 
         # make_pipeline(
         #     StandardScaler(),
