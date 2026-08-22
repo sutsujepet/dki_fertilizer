@@ -117,6 +117,7 @@ def optimize_linear_svm(
     study = optuna.create_study(
         direction="maximize",
         sampler=module.AutoSampler(),
+        timeout=8 * 60 * 60,
     )
 
     study.optimize(
