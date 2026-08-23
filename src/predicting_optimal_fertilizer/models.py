@@ -174,23 +174,23 @@ def optimize_rbf_svm(
                 1e3,
                 log=True,
             ),
-            calibratedclassifiercv__estimator__gamma=trial.suggest_float(
-                "gamma",
-                1e-5,
-                1e1,
-                log=True,
-            ),
+            # calibratedclassifiercv__estimator__gamma=trial.suggest_float(
+            #     "gamma",
+            #     1e-5,
+            #     1e1,
+            #     log=True,
+            # ),
         )
 
         logger.info(
-            "Optuna trial %d: C=%.6f, gamma=%.6f",
+            "Optuna trial %d: C=%.6f",
             trial.number,
             trial_clf.get_params()[
                 "calibratedclassifiercv__estimator__C"
             ],
-            trial_clf.get_params()[
-                "calibratedclassifiercv__estimator__gamma"
-            ],
+            # trial_clf.get_params()[
+            #     "calibratedclassifiercv__estimator__gamma"
+            # ],
         )
 
         cv_scores = cross_val_score(
@@ -205,15 +205,15 @@ def optimize_rbf_svm(
         score = cv_scores.mean()
 
         logger.info(
-            "Optuna trial %d finished: MAP@3=%.4f | C=%.6f, gamma=%.6f",
+            "Optuna trial %d finished: MAP@3=%.4f | C=%.6f",
             trial.number,
             score,
             trial_clf.get_params()[
                 "calibratedclassifiercv__estimator__C"
             ],
-            trial_clf.get_params()[
-                "calibratedclassifiercv__estimator__gamma"
-            ],
+            # trial_clf.get_params()[
+            #     "calibratedclassifiercv__estimator__gamma"
+            # ],
         )
 
         return score
@@ -229,8 +229,9 @@ def optimize_rbf_svm(
 
     study.optimize(
         objective,
-        n_trials=model_config.optuna_n_trials,
-        timeout=12*60*60,
+        # n_trials=model_config.optuna_n_trials,
+        n_trials=5,
+        timeout=14*60*60,
     )
 
     logger.info(
@@ -247,7 +248,7 @@ def optimize_rbf_svm(
 
     best_clf.set_params(
         calibratedclassifiercv__estimator__C=study.best_params["C"],
-        calibratedclassifiercv__estimator__gamma=study.best_params["gamma"],
+        # calibratedclassifiercv__estimator__gamma=study.best_params["gamma"],
     )
 
     return best_clf
