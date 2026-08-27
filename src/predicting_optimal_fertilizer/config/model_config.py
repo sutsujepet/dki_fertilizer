@@ -62,8 +62,6 @@ class ModelConfig:
     names = [
         # "Nearest Neighbors",
         # "Linear SVM",
-        # "RBF SVM",
-        # "Gaussian Process",  # Liefert schlechte CV-Werte und eine
         # Upper-Bound-Warnung.
         # "Decision Tree",
         # "Random Forest",
@@ -101,91 +99,91 @@ class ModelConfig:
         #     LinearSVC(),
         # )
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     CalibratedClassifierCV(
-        #         SVC(
-        #             gamma="scale",
-        #             C=1,
-        #             random_state=42,
-        #         ),
-        #         ensemble=False,
-        #     ),
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            CalibratedClassifierCV(
+                SVC(
+                    gamma="scale",
+                    C=1,
+                    random_state=42,
+                ),
+                ensemble=False,
+            ),
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     GaussianProcessClassifier(
-        #         1.0 * RBF(
-        #             length_scale=1.0,
-        #             length_scale_bounds=(1e-5, 1e5),
-        #         ),
-        #         random_state=42,
-        #     )
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            GaussianProcessClassifier(
+                1.0 * RBF(
+                    length_scale=1.0,
+                    length_scale_bounds=(1e-5, 1e5),
+                ),
+                random_state=42,
+            )
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     DecisionTreeClassifier(
-        #         max_depth=5,
-        #         random_state=42,
-        #     )
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            DecisionTreeClassifier(
+                max_depth=5,
+                random_state=42,
+            )
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     RandomForestClassifier(
-        #         max_depth=5,
-        #         n_estimators=10,
-        #         max_features="sqrt",
-        #         random_state=42,
-        #     )
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            RandomForestClassifier(
+                max_depth=5,
+                n_estimators=10,
+                max_features="sqrt",
+                random_state=42,
+            )
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     GradientBoostingClassifier(
-        #         max_depth=5,
-        #         n_estimators=10,
-        #         max_features="sqrt",
-        #         random_state=42,
-        #     )
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            GradientBoostingClassifier(
+                max_depth=5,
+                n_estimators=10,
+                max_features="sqrt",
+                random_state=42,
+            )
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     MLPClassifier(
-        #         alpha=1,
-        #         max_iter=1000,
-        #         random_state=42,
-        #     )
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            MLPClassifier(
+                alpha=1,
+                max_iter=1000,
+                random_state=42,
+            )
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     AdaBoostClassifier(
-        #         random_state=42,
-        #     )
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            AdaBoostClassifier(
+                random_state=42,
+            )
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     XGBClassifier(
-        #         max_depth=5,
-        #         n_estimators=10,
-        #         random_state=42,
-        #     )
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            XGBClassifier(
+                max_depth=5,
+                n_estimators=10,
+                random_state=42,
+            )
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     GaussianNB()
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            GaussianNB()
+        ),
 
-        # make_pipeline(
-        #     StandardScaler(),
-        #     QuadraticDiscriminantAnalysis()
-        # ),
+        make_pipeline(
+            StandardScaler(),
+            QuadraticDiscriminantAnalysis()
+        ),
 
         VotingClassifier(
         estimators=[
