@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler  # Pipeline, Normalisierung
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.ensemble import VotingClassifier
 
 from sklearn.discriminant_analysis import QuadraticDiscriminantAnalysis
 from sklearn.ensemble import (
@@ -59,7 +60,7 @@ class ModelConfig:
     """Anzahl der Splits für die Kreuzvalidierung."""
 
     names = [
-        "Nearest Neighbors",
+        # "Nearest Neighbors",
         # "Linear SVM",
         # "RBF SVM",
         # "Gaussian Process",  # Liefert schlechte CV-Werte und eine
@@ -72,6 +73,7 @@ class ModelConfig:
         # "XGBoost",
         # "Naive Bayes",
         # "QDA",
+        "Voting Ensemble",
     ]
 
 
@@ -81,21 +83,23 @@ class ModelConfig:
         # Hinweis: Baum basierte modelle benötigen keine Normalisierung.
         # Normalisierung darf nicht ausgeklammert werden, da es sonst Data Leakage gibt.
         
-        make_pipeline(
-            StandardScaler(),
-            KNeighborsClassifier()
-        ),
+        # make_pipeline(
+        #     StandardScaler(),
+        #     KNeighborsClassifier()
+        # ),
 
         # make_pipeline(
         #     StandardScaler(),
         #     CalibratedClassifierCV(
-        #         LinearSVC(
-        #             C=1,
-        #             random_state=42,
-        #         ),
+        #         LinearSVC(),
         #         cv=3,
         #     ),
         # ),
+
+        # make_pipeline(
+        #     StandardScaler(),
+        #     LinearSVC(),
+        # )
 
         # make_pipeline(
         #     StandardScaler(),
@@ -182,6 +186,59 @@ class ModelConfig:
         #     StandardScaler(),
         #     QuadraticDiscriminantAnalysis()
         # ),
+
+        VotingClassifier(
+        estimators=[
+            (
+                "xgb",
+                XGBClassifier(
+                    max_depth=9,
+                    learning_rate=0.02609,
+                    n_estimators=902,
+                    subsample=0.6165,
+                    colsample_bytree=0.5351,
+                    objective="multi:softprob",
+                    eval_metric="mlogloss",
+                    random_state=42,
+                    n_jobs=-1,
+                ),
+            ),
+
+            (
+                "random_forest",
+                RandomForestClassifier(
+                    n_estimators=400,
+                    max_features=None,
+                    max_depth=27,
+                    min_samples_leaf=11,
+                    min_samples_split=45,
+                    criterion="log_loss",
+                    bootstrap=True,
+                    max_samples=0.50094,
+                    random_state=42,
+                    n_jobs=-1,
+                ),
+            ),
+
+            (
+                "knn",
+                make_pipeline(
+                    StandardScaler(),
+                    KNeighborsClassifier(
+                        n_neighbors=1014,
+                        weights="distance",
+                        metric="manhattan",
+                        n_jobs=-1,
+                    ),
+                ),
+            ),
+        ],
+
+        voting="soft",
+        weights=[100, 1, 1],
+        n_jobs=-1,
+    ),
+
     ]
 
     folder: str = "models/"

@@ -48,14 +48,13 @@ logger = logging.getLogger(__name__)
 
 MODEL_DIRECTORY = Path("artifacts/models") # Pfad für die Speicherung der trainierten Modelle
 
-
-def optimize_knn(clf: Pipeline,
+def optimize_linear_svm(
+    clf: Pipeline,
     x_train: pd.DataFrame,
     y_train: pd.Series,
     model_config: ModelConfig,
 ):
-
-    """Optimiert den KNeighborsClassifier mit Optuna."""
+    """Optimiert den LinearSVC mit Optuna."""
 
     map3_scorer = make_scorer(
         m.mapk_sklearn,
@@ -73,6 +72,7 @@ def optimize_knn(clf: Pipeline,
         trial_clf = clone(clf)
 
         trial_clf.set_params(
+<<<<<<< HEAD
             kneighborsclassifier__n_neighbors=trial.suggest_int(
                 "n_neighbors",
                 1000,
@@ -85,15 +85,22 @@ def optimize_knn(clf: Pipeline,
             kneighborsclassifier__metric=trial.suggest_categorical(
                 "metric",
                 ["euclidean", "manhattan"],
+=======
+            calibratedclassifiercv__estimator__C=trial.suggest_float(
+                "C",
+                1e-4,
+                1e3,
+                log=True,
+>>>>>>> justus2
             ),
         )
 
         logger.info(
-            "Optuna trial %d: n_neighbors=%d, weights=%s, metric=%s",
+            "Optuna trial %d: C=%.6f",
             trial.number,
-            trial_clf.get_params()["kneighborsclassifier__n_neighbors"],
-            trial_clf.get_params()["kneighborsclassifier__weights"],
-            trial_clf.get_params()["kneighborsclassifier__metric"],
+            trial_clf.get_params()[
+                "calibratedclassifiercv__estimator__C"
+            ],
         )
 
         cv_scores = cross_val_score(
@@ -105,16 +112,22 @@ def optimize_knn(clf: Pipeline,
             n_jobs=-1,
         )
 
+        score = cv_scores.mean()
+
         logger.info(
+<<<<<<< HEAD
             "Optuna trial %d finished: MAP@3=%.4f | n_neighbors=%d, weights=%s | metric=%s",
+=======
+            "Optuna trial %d finished: MAP@3=%.4f | C=%.6f",
+>>>>>>> justus2
             trial.number,
-            cv_scores.mean(),
-            trial_clf.get_params()["kneighborsclassifier__n_neighbors"],
-            trial_clf.get_params()["kneighborsclassifier__weights"],
-            trial_clf.get_params()["kneighborsclassifier__metric"],
+            score,
+            trial_clf.get_params()[
+                "calibratedclassifiercv__estimator__C"
+            ],
         )
 
-        return cv_scores.mean()
+        return score
 
     module = optunahub.load_module(
         package="samplers/auto_sampler"
@@ -127,34 +140,150 @@ def optimize_knn(clf: Pipeline,
 
     study.optimize(
         objective,
-        n_trials=model_config.optuna_n_trials,
+        # n_trials=model_config.optuna_n_trials,
+        n_trials=1,
+        timeout=8 * 60 * 60,
     )
 
     logger.info(
-        "Best KNN CV MAP@3: %.4f",
+        "Best Linear SVM CV MAP@3: %.4f",
         study.best_value,
     )
 
     logger.info(
-        "Best KNN parameters: %s",
+        "Best Linear SVM parameters: %s",
         study.best_params,
     )
 
     best_clf = clone(clf)
 
     best_clf.set_params(
-        kneighborsclassifier__n_neighbors=study.best_params[
-            "n_neighbors"
-        ],
-        kneighborsclassifier__weights=study.best_params[
-            "weights"
-        ],
-        kneighborsclassifier__metric=study.best_params[
-            "metric"
-        ],
+        calibratedclassifiercv__estimator__C=study.best_params["C"],
     )
 
     return best_clf
+
+
+def optimize_rbf_svm(
+    clf: Pipeline,
+    x_train: pd.DataFrame,
+    y_train: pd.Series,
+    model_config: ModelConfig,
+):
+    """Optimiert eine RBF-SVM mit Optuna."""
+
+    # Für die Optuna-Suche maximal 20.000 Trainingspunkte verwenden
+    if len(x_train) > 20_000:
+        x_train, _, y_train, _ = train_test_split(
+            x_train,
+            y_train,
+            train_size=20_000,
+            stratify=y_train,
+            random_state=42,
+        )
+
+    map3_scorer = make_scorer(
+        m.mapk_sklearn,
+        response_method="predict_proba",
+        greater_is_better=True,
+    )
+
+    skf = StratifiedKFold(
+        n_splits=model_config.cv_n_splits,
+        shuffle=True,
+        random_state=42,
+    )
+
+    def objective(trial: optuna.Trial) -> float:
+        trial_clf = clone(clf)
+
+        trial_clf.set_params(
+            calibratedclassifiercv__estimator__C=trial.suggest_float(
+                "C",
+                1e-4,
+                1e3,
+                log=True,
+            ),
+            # calibratedclassifiercv__estimator__gamma=trial.suggest_float(
+            #     "gamma",
+            #     1e-5,
+            #     1e1,
+            #     log=True,
+            # ),
+        )
+
+        logger.info(
+            "Optuna trial %d: C=%.6f",
+            trial.number,
+            trial_clf.get_params()[
+                "calibratedclassifiercv__estimator__C"
+            ],
+            # trial_clf.get_params()[
+            #     "calibratedclassifiercv__estimator__gamma"
+            # ],
+        )
+
+        cv_scores = cross_val_score(
+            trial_clf,
+            x_train,
+            y_train,
+            scoring=map3_scorer,
+            cv=skf,
+            n_jobs=-1,
+        )
+
+        score = cv_scores.mean()
+
+        logger.info(
+            "Optuna trial %d finished: MAP@3=%.4f | C=%.6f",
+            trial.number,
+            score,
+            trial_clf.get_params()[
+                "calibratedclassifiercv__estimator__C"
+            ],
+            # trial_clf.get_params()[
+            #     "calibratedclassifiercv__estimator__gamma"
+            # ],
+        )
+
+        return score
+
+    module = optunahub.load_module(
+        package="samplers/auto_sampler"
+    )
+
+    study = optuna.create_study(
+        direction="maximize",
+        sampler=module.AutoSampler(),
+    )
+
+    study.optimize(
+        objective,
+        # n_trials=model_config.optuna_n_trials,
+        n_trials=5,
+        timeout=10*60*60,
+    )
+
+    logger.info(
+        "Best RBF SVM CV MAP@3: %.4f",
+        study.best_value,
+    )
+
+    logger.info(
+        "Best RBF SVM parameters: %s",
+        study.best_params,
+    )
+
+    best_clf = clone(clf)
+
+    best_clf.set_params(
+        calibratedclassifiercv__estimator__C=study.best_params["C"],
+        # calibratedclassifiercv__estimator__gamma=study.best_params["gamma"],
+    )
+
+    return best_clf
+
+
 
 def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
     """Trainiert und bewertet mehrere Klassifikationsmodelle.
@@ -206,11 +335,26 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
         logger.info("Training model '%s'.", name)
         logger.debug("params: %s", clf.get_params())
 
-        # Optuna
-        if name == "Nearest Neighbors":
+        # # Optuna
+        # if name == "Linear SVM":
+        #     logger.info("Starting Optuna optimization for '%s'.", name)
+
+        #     clf = optimize_linear_svm(
+        #         clf,
+        #         x_train,
+        #         y_train,
+        #         model_config,
+        #     )
+
+        #     logger.info(
+        #         "Optimized params: %s",
+        #         clf.get_params(),
+        #     )
+
+        if name == "RBF SVM":
             logger.info("Starting Optuna optimization for '%s'.", name)
 
-            clf = optimize_knn(
+            clf = optimize_rbf_svm(
                 clf,
                 x_train,
                 y_train,
@@ -224,35 +368,41 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
 
         clf.fit(x_train, y_train)
 
-        map3_scorer = make_scorer(
-            m.mapk_sklearn,
-            response_method="predict_proba",
-            greater_is_better=True,
-        )
+        # # Test linear
+        # logger.info(
+        #     "Linear SVM Training Accuracy: %.4f",
+        #     clf.score(x_train, y_train),
+        # )
 
-        # StratifiedKFold stellt gleiche Klassenanteile in jedem Split sicher
-        skf = StratifiedKFold(
-            n_splits=model_config.cv_n_splits,
-            shuffle=True,
-            random_state=42,
-        )
+        # map3_scorer = make_scorer(
+        #     m.mapk_sklearn,
+        #     response_method="predict_proba",
+        #     greater_is_better=True,
+        # )
 
-        cv_scores = cross_val_score(
-            clf,
-            x_train,
-            y_train,
-            scoring=map3_scorer,
-            cv=skf,
-            n_jobs=-1,
-        )
+        # # StratifiedKFold stellt gleiche Klassenanteile in jedem Split sicher
+        # skf = StratifiedKFold(
+        #     n_splits=model_config.cv_n_splits,
+        #     shuffle=True,
+        #     random_state=42,
+        # )
 
-        logger.info(
-            "Model '%s': CV MAP@3 (%d-fold): %.4f ± %.4f",
-            name,
-            model_config.cv_n_splits,
-            cv_scores.mean(),
-            cv_scores.std(),
-        )
+        # cv_scores = cross_val_score(
+        #     clf,
+        #     x_train,
+        #     y_train,
+        #     scoring=map3_scorer,
+        #     cv=skf,
+        #     n_jobs=-1,
+        # )
+
+        # logger.info(
+        #     "Model '%s': CV MAP@3 (%d-fold): %.4f ± %.4f",
+        #     name,
+        #     model_config.cv_n_splits,
+        #     cv_scores.mean(),
+        #     cv_scores.std(),
+        # )
 
         # Testset-Bewertung
         y_pred = clf.predict_proba(x_test)
@@ -262,6 +412,11 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
             "Model '%s': Test MAP@3: %.4f",
             name,
             map3,
+        )
+
+        logger.info(
+            "Voting Ensemble weights: %s",
+            clf.get_params()["weights"],
         )
 
         # Speicherung der trainierten Modelle
