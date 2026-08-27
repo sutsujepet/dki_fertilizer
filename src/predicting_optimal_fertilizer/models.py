@@ -74,7 +74,7 @@ def optimize_linear_svm(
         trial_clf.set_params(
             calibratedclassifiercv__estimator__C=trial.suggest_float(
                 "C",
-                998,
+                1e-4,
                 1e3,
                 log=True,
             ),
@@ -316,21 +316,21 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
         logger.info("Training model '%s'.", name)
         logger.debug("params: %s", clf.get_params())
 
-        # Optuna
-        if name == "Linear SVM":
-            logger.info("Starting Optuna optimization for '%s'.", name)
+        # # Optuna
+        # if name == "Linear SVM":
+        #     logger.info("Starting Optuna optimization for '%s'.", name)
 
-            clf = optimize_linear_svm(
-                clf,
-                x_train,
-                y_train,
-                model_config,
-            )
+        #     clf = optimize_linear_svm(
+        #         clf,
+        #         x_train,
+        #         y_train,
+        #         model_config,
+        #     )
 
-            logger.info(
-                "Optimized params: %s",
-                clf.get_params(),
-            )
+        #     logger.info(
+        #         "Optimized params: %s",
+        #         clf.get_params(),
+        #     )
 
         if name == "RBF SVM":
             logger.info("Starting Optuna optimization for '%s'.", name)
@@ -349,35 +349,41 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
 
         clf.fit(x_train, y_train)
 
-        map3_scorer = make_scorer(
-            m.mapk_sklearn,
-            response_method="predict_proba",
-            greater_is_better=True,
-        )
+        # # Test linear
+        # logger.info(
+        #     "Linear SVM Training Accuracy: %.4f",
+        #     clf.score(x_train, y_train),
+        # )
 
-        # StratifiedKFold stellt gleiche Klassenanteile in jedem Split sicher
-        skf = StratifiedKFold(
-            n_splits=model_config.cv_n_splits,
-            shuffle=True,
-            random_state=42,
-        )
+        # map3_scorer = make_scorer(
+        #     m.mapk_sklearn,
+        #     response_method="predict_proba",
+        #     greater_is_better=True,
+        # )
 
-        cv_scores = cross_val_score(
-            clf,
-            x_train,
-            y_train,
-            scoring=map3_scorer,
-            cv=skf,
-            n_jobs=-1,
-        )
+        # # StratifiedKFold stellt gleiche Klassenanteile in jedem Split sicher
+        # skf = StratifiedKFold(
+        #     n_splits=model_config.cv_n_splits,
+        #     shuffle=True,
+        #     random_state=42,
+        # )
 
-        logger.info(
-            "Model '%s': CV MAP@3 (%d-fold): %.4f ± %.4f",
-            name,
-            model_config.cv_n_splits,
-            cv_scores.mean(),
-            cv_scores.std(),
-        )
+        # cv_scores = cross_val_score(
+        #     clf,
+        #     x_train,
+        #     y_train,
+        #     scoring=map3_scorer,
+        #     cv=skf,
+        #     n_jobs=-1,
+        # )
+
+        # logger.info(
+        #     "Model '%s': CV MAP@3 (%d-fold): %.4f ± %.4f",
+        #     name,
+        #     model_config.cv_n_splits,
+        #     cv_scores.mean(),
+        #     cv_scores.std(),
+        # )
 
         # Testset-Bewertung
         y_pred = clf.predict_proba(x_test)
@@ -387,6 +393,11 @@ def train(df: pd.DataFrame, model_config: ModelConfig) -> None:
             "Model '%s': Test MAP@3: %.4f",
             name,
             map3,
+        )
+
+        logger.info(
+            "Voting Ensemble weights: %s",
+            clf.get_params()["weights"],
         )
 
         # Speicherung der trainierten Modelle
