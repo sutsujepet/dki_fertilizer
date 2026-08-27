@@ -75,27 +75,25 @@ def optimize_knn(clf: Pipeline,
         trial_clf.set_params(
             kneighborsclassifier__n_neighbors=trial.suggest_int(
                 "n_neighbors",
-                5000,
+                1000,
                 10000,
             ),
-            # kneighborsclassifier__weights=trial.suggest_categorical(
-            #     "weights",
-            #     # ["uniform", "distance"],
-            #     ["distance"],
-            # ),
-            # kneighborsclassifier__metric=trial.suggest_categorical(
-            #     "metric",
-            #     # ["euclidean", "manhattan"],
-            #     ["manhattan"],
-            # ),
+            kneighborsclassifier__weights=trial.suggest_categorical(
+                "weights",
+                ["uniform", "distance"],
+            ),
+            kneighborsclassifier__metric=trial.suggest_categorical(
+                "metric",
+                ["euclidean", "manhattan"],
+            ),
         )
 
         logger.info(
-            "Optuna trial %d: n_neighbors=%d",
+            "Optuna trial %d: n_neighbors=%d, weights=%s, metric=%s",
             trial.number,
             trial_clf.get_params()["kneighborsclassifier__n_neighbors"],
-            # trial_clf.get_params()["kneighborsclassifier__weights"],
-            # trial_clf.get_params()["kneighborsclassifier__metric"],
+            trial_clf.get_params()["kneighborsclassifier__weights"],
+            trial_clf.get_params()["kneighborsclassifier__metric"],
         )
 
         cv_scores = cross_val_score(
@@ -108,12 +106,12 @@ def optimize_knn(clf: Pipeline,
         )
 
         logger.info(
-            "Optuna trial %d finished: MAP@3=%.4f | n_neighbors=%d",
+            "Optuna trial %d finished: MAP@3=%.4f | n_neighbors=%d, weights=%s | metric=%s",
             trial.number,
             cv_scores.mean(),
             trial_clf.get_params()["kneighborsclassifier__n_neighbors"],
-            # trial_clf.get_params()["kneighborsclassifier__weights"],
-            # trial_clf.get_params()["kneighborsclassifier__metric"],
+            trial_clf.get_params()["kneighborsclassifier__weights"],
+            trial_clf.get_params()["kneighborsclassifier__metric"],
         )
 
         return cv_scores.mean()
@@ -129,8 +127,7 @@ def optimize_knn(clf: Pipeline,
 
     study.optimize(
         objective,
-        # n_trials=model_config.optuna_n_trials,
-        n_trials=5,
+        n_trials=model_config.optuna_n_trials,
     )
 
     logger.info(
@@ -149,12 +146,12 @@ def optimize_knn(clf: Pipeline,
         kneighborsclassifier__n_neighbors=study.best_params[
             "n_neighbors"
         ],
-        # kneighborsclassifier__weights=study.best_params[
-        #     "weights"
-        # ],
-        # kneighborsclassifier__metric=study.best_params[
-        #     "metric"
-        # ],
+        kneighborsclassifier__weights=study.best_params[
+            "weights"
+        ],
+        kneighborsclassifier__metric=study.best_params[
+            "metric"
+        ],
     )
 
     return best_clf

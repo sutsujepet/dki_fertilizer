@@ -55,7 +55,7 @@ class ModelConfig:
     """
 
     cv_n_splits: int = 5
-    optuna_n_trials: int = 30
+    optuna_n_trials: int = 15
     """Anzahl der Splits für die Kreuzvalidierung."""
 
     names = [
